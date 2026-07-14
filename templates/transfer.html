@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}송금{% endblock %}
+{% block content %}
+<h2>송금</h2>
+<p><span class="muted">내 잔액: </span><span class="price">{{ '{:,}'.format(g.user['balance']) }}P</span></p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="receiver">받는 사람 (사용자명)</label>
+  <input id="receiver" name="receiver" required maxlength="20" value="{{ prefill_to }}">
+  <label for="amount">금액 (P)</label>
+  <input id="amount" type="number" name="amount" required min="1" max="10000000" step="1">
+  <label for="memo">메모 (선택, 최대 100자)</label>
+  <input id="memo" name="memo" maxlength="100">
+  <button type="submit">송금하기</button>
+</form>
+
+<h3>최근 거래 내역</h3>
+{% if history %}
+<table>
+  <tr><th>시각(UTC)</th><th>보낸 사람</th><th>받는 사람</th><th>금액</th><th>메모</th></tr>
+  {% for t in history %}
+  <tr>
+    <td>{{ t['created_at'] }}</td>
+    <td>{{ t['sender_name'] }}{% if t['sender_id'] == g.user['id'] %} (나){% endif %}</td>
+    <td>{{ t['receiver_name'] }}{% if t['receiver_id'] == g.user['id'] %} (나){% endif %}</td>
+    <td class="price">{{ '{:,}'.format(t['amount']) }}P</td>
+    <td>{{ t['memo'] }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="muted">거래 내역이 없습니다.</p>
+{% endif %}
+{% endblock %}

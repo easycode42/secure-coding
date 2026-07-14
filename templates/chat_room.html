@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ peer['username'] }}님과의 채팅{% endblock %}
+{% block content %}
+<h2>{{ peer['username'] }}님과의 1:1 채팅</h2>
+<div id="dm" data-peer-id="{{ peer['id'] }}" data-my-id="{{ g.user['id'] }}">
+  <ul id="messages">
+    {% for m in messages %}
+      <li {% if m['sender_id'] == g.user['id'] %}class="mine"{% endif %}>
+        <span class="who">{{ m['username'] }}</span>: {{ m['content'] }}
+      </li>
+    {% endfor %}
+  </ul>
+  <div class="chat-row">
+    <input id="chat_input" type="text" maxlength="500" placeholder="메시지를 입력하세요 (최대 500자)">
+    <button id="chat_send" type="button">전송</button>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/socket.io.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dm.js') }}"></script>
+{% endblock %}

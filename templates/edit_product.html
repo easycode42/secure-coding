@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}상품 수정{% endblock %}
+{% block content %}
+<h2>상품 수정</h2>
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="title">상품명 (최대 100자)</label>
+  <input id="title" name="title" required maxlength="100" value="{{ product['title'] }}">
+  <label for="description">상품 설명 (최대 2000자)</label>
+  <textarea id="description" name="description" required maxlength="2000">{{ product['description'] }}</textarea>
+  <label for="price">가격 (원)</label>
+  <input id="price" type="number" name="price" required min="0" max="100000000" step="1"
+         value="{{ product['price'] }}">
+  <label for="image">이미지 변경 (선택)</label>
+  <input id="image" type="file" name="image" accept=".png,.jpg,.jpeg,.gif,.webp">
+  <button type="submit">수정하기</button>
+</form>
+{% endblock %}

@@ -1,11 +1,54 @@
 {% extends "base.html" %}
-{% block title %}프로필{% endblock %}
+{% block title %}마이페이지{% endblock %}
 {% block content %}
-<h2>프로필 관리</h2>
-<p>사용자명: {{ user.username }}</p>
+<h2>마이페이지</h2>
+<p>
+  <strong>{{ user['username'] }}</strong>
+  {% if user['role'] == 'admin' %}<span class="badge admin">관리자</span>{% endif %}
+  <br>
+  <span class="muted">보유 포인트: </span><span class="price">{{ '{:,}'.format(user['balance']) }}P</span>
+</p>
+
+<h3>소개글 수정</h3>
 <form method="post">
-  소개글: <br>
-  <textarea name="bio" rows="4" cols="50">{{ user.bio or '' }}</textarea><br>
-  <button type="submit">프로필 업데이트</button>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="bio">소개글 (최대 500자)</label>
+  <textarea id="bio" name="bio" maxlength="500">{{ user['bio'] }}</textarea>
+  <button type="submit">저장</button>
 </form>
+
+<h3>비밀번호 변경</h3>
+<form action="{{ url_for('change_password') }}" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="current_password">현재 비밀번호</label>
+  <input id="current_password" type="password" name="current_password" required autocomplete="current-password">
+  <label for="new_password">새 비밀번호 (8자 이상, 영문+숫자)</label>
+  <input id="new_password" type="password" name="new_password" required minlength="8" maxlength="72" autocomplete="new-password">
+  <label for="new_password2">새 비밀번호 확인</label>
+  <input id="new_password2" type="password" name="new_password2" required minlength="8" maxlength="72" autocomplete="new-password">
+  <button type="submit">비밀번호 변경</button>
+</form>
+
+<h3>내 상품 관리</h3>
+{% if my_products %}
+<table>
+  <tr><th>상품명</th><th>가격</th><th>상태</th><th>관리</th></tr>
+  {% for p in my_products %}
+  <tr>
+    <td><a href="{{ url_for('view_product', product_id=p['id']) }}">{{ p['title'] }}</a></td>
+    <td>{{ '{:,}'.format(p['price']) }}원</td>
+    <td>{% if p['status'] == 'blocked' %}<span class="badge blocked">차단됨</span>{% else %}<span class="badge">판매중</span>{% endif %}</td>
+    <td>
+      <a class="btn small" href="{{ url_for('edit_product', product_id=p['id']) }}">수정</a>
+      <form action="{{ url_for('delete_product', product_id=p['id']) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="danger small">삭제</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% else %}
+<p class="muted">등록한 상품이 없습니다.</p>
+{% endif %}
 {% endblock %}

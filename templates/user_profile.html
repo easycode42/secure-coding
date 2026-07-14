@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ target['username'] }}의 프로필{% endblock %}
+{% block content %}
+<h2>{{ target['username'] }}
+  {% if target['role'] == 'admin' %}<span class="badge admin">관리자</span>{% endif %}
+  {% if target['status'] == 'dormant' %}<span class="badge dormant">휴면</span>{% endif %}
+</h2>
+<p>{% if target['bio'] %}{{ target['bio'] }}{% else %}<span class="muted">소개글이 없습니다.</span>{% endif %}</p>
+{% if target['id'] != g.user['id'] %}
+<div class="actions">
+  <a class="btn" href="{{ url_for('chat_room', peer_id=target['id']) }}">1:1 채팅</a>
+  <a class="btn" href="{{ url_for('transfer', to=target['username']) }}">송금하기</a>
+  <a class="btn" href="{{ url_for('report', type='user', id=target['id']) }}">사용자 신고</a>
+</div>
+{% endif %}
+<h3>판매 중인 상품</h3>
+{% if products %}
+<ul class="plain">
+  {% for p in products %}
+  <li><a href="{{ url_for('view_product', product_id=p['id']) }}">{{ p['title'] }}</a>
+      — <span class="price">{{ '{:,}'.format(p['price']) }}원</span></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">판매 중인 상품이 없습니다.</p>
+{% endif %}
+{% endblock %}

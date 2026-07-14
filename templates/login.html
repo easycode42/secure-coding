@@ -3,8 +3,13 @@
 {% block content %}
 <h2>로그인</h2>
 <form method="post">
-  사용자명: <input type="text" name="username" required><br>
-  비밀번호: <input type="password" name="password" required><br>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="username">사용자명</label>
+  <input id="username" name="username" required maxlength="20" autocomplete="username">
+  <label for="password">비밀번호</label>
+  <input id="password" type="password" name="password" required maxlength="72"
+         autocomplete="current-password">
   <button type="submit">로그인</button>
 </form>
+<p class="muted">계정이 없다면 <a href="{{ url_for('register') }}">회원가입</a></p>
 {% endblock %}

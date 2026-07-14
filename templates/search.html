@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}검색{% endblock %}
+{% block content %}
+<h2>상품 검색</h2>
+<form action="{{ url_for('search') }}" method="get" class="chat-row">
+  <input name="q" maxlength="100" value="{{ q }}" placeholder="상품명 또는 설명으로 검색" required>
+  <button type="submit">검색</button>
+</form>
+{% if q %}
+  <h3>"{{ q }}" 검색 결과 ({{ products|length }}건)</h3>
+  {% if products %}
+  <div class="product-grid">
+    {% for product in products %}
+    <div class="product-card">
+      <a href="{{ url_for('view_product', product_id=product['id']) }}">
+        {% if product['image'] %}
+          <img class="product-thumb" src="{{ url_for('static', filename='uploads/' + product['image']) }}" alt="{{ product['title'] }}">
+        {% else %}
+          <div class="product-thumb placeholder">이미지 없음</div>
+        {% endif %}
+        <div class="info">
+          <div class="title">{{ product['title'] }}</div>
+          <span class="price">{{ '{:,}'.format(product['price']) }}원</span>
+          <div class="muted">{{ product['seller_name'] }}</div>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">검색 결과가 없습니다.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

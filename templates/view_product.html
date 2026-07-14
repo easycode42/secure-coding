@@ -1,8 +1,36 @@
 {% extends "base.html" %}
-{% block title %}상품 상세보기{% endblock %}
+{% block title %}{{ product['title'] }}{% endblock %}
 {% block content %}
-<h2>{{ product.title }}</h2>
-<p>{{ product.description }}</p>
-<p>가격: {{ product.price }}</p>
-<p>판매자: {{ seller.username if seller else '알 수 없음' }}</p>
+<h2>{{ product['title'] }}
+  {% if product['status'] == 'blocked' %}<span class="badge blocked">차단됨</span>{% endif %}
+</h2>
+{% if product['image'] %}
+  <img class="detail-img" src="{{ url_for('static', filename='uploads/' + product['image']) }}" alt="{{ product['title'] }}">
+{% endif %}
+<p class="price">{{ '{:,}'.format(product['price']) }}원</p>
+<p>{{ product['description'] }}</p>
+<p class="muted">등록일: {{ product['created_at'] }} (UTC)</p>
+<hr>
+<h3>판매자</h3>
+<p>
+  <a href="{{ url_for('user_profile', user_id=seller['id']) }}">{{ seller['username'] }}</a>
+  {% if seller['bio'] %}<span class="muted"> — {{ seller['bio'] }}</span>{% endif %}
+</p>
+<div class="actions">
+  {% if seller['id'] != g.user['id'] %}
+    <a class="btn" href="{{ url_for('chat_room', peer_id=seller['id']) }}">판매자와 1:1 채팅</a>
+    <a class="btn" href="{{ url_for('transfer', to=seller['username']) }}">송금하기</a>
+    <a class="btn" href="{{ url_for('report', type='product', id=product['id']) }}">상품 신고</a>
+    <a class="btn" href="{{ url_for('report', type='user', id=seller['id']) }}">판매자 신고</a>
+  {% endif %}
+  {% if is_manager %}
+    <a class="btn" href="{{ url_for('edit_product', product_id=product['id']) }}">수정</a>
+  {% endif %}
+</div>
+{% if is_manager %}
+<form action="{{ url_for('delete_product', product_id=product['id']) }}" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="danger small">상품 삭제</button>
+</form>
+{% endif %}
 {% endblock %}

@@ -2,10 +2,20 @@
 {% block title %}신고하기{% endblock %}
 {% block content %}
 <h2>신고하기</h2>
+<p class="muted">허위 신고는 제재 대상이 될 수 있습니다. 동일 대상은 1회만 신고할 수 있으며,
+누적 신고된 상품은 차단되고 사용자는 휴면 계정으로 전환됩니다.</p>
 <form method="post">
-  신고 대상 (사용자ID 또는 상품ID): <input type="text" name="target_id" required><br>
-  신고 사유: <br>
-  <textarea name="reason" rows="4" cols="50" required></textarea><br>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="target_type">신고 대상 유형</label>
+  <select id="target_type" name="target_type" required>
+    <option value="product" {% if target_type == 'product' %}selected{% endif %}>상품</option>
+    <option value="user" {% if target_type == 'user' %}selected{% endif %}>사용자</option>
+  </select>
+  <label for="target_id">대상 ID</label>
+  <input id="target_id" name="target_id" required maxlength="40" value="{{ target_id }}"
+         placeholder="상품/사용자 페이지의 신고 버튼을 통해 자동 입력됩니다">
+  <label for="reason">신고 사유 (10~500자)</label>
+  <textarea id="reason" name="reason" required minlength="10" maxlength="500"></textarea>
   <button type="submit">신고 접수</button>
 </form>
 {% endblock %}
